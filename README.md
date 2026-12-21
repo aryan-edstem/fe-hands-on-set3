@@ -5,7 +5,7 @@ A small meeting room booking app built with React and TypeScript (strict mode), 
 | # | Question | PR link |
 |---|---|---|
 | 1 | Room Booking | [#1](https://github.com/aryan-edstem/fe-hands-on-set3/pull/1) |
-| 2 | Find a Time | _pending_ |
+| 2 | Find a Time | [#2](https://github.com/aryan-edstem/fe-hands-on-set3/pull/2) |
 
 ## Stack
 
