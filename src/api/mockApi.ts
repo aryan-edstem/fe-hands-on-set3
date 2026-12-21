@@ -1,9 +1,14 @@
 import { DAY_END, DAY_START, rangesOverlap, toMinutes } from '../lib/time.ts'
 import { ApiError } from './errors.ts'
-import { ROOMS, seedBookings } from './seed.ts'
-import type { Booking, BookingApi, NewBooking, Room } from './types.ts'
+import { PEOPLE, ROOMS, seedBookings, seedPersonalBookings } from './seed.ts'
+import { EXTERNAL_ROOM_ID, type Booking, type BookingApi, type NewBooking, type Person, type Room } from './types.ts'
 
-export type MockOperation = 'createBooking' | 'cancelBooking'
+/**
+ * Operations whose outcome is rolled at random:
+ * - createBooking / cancelBooking: fail with a server error
+ * - concurrentBooking: someone else books the same room and time just before this request lands
+ */
+export type MockOperation = 'createBooking' | 'cancelBooking' | 'concurrentBooking'
 
 export interface MockApiOptions {
   /** Latency for one call in ms. Default: uniform 300–800 ms. */
@@ -14,6 +19,10 @@ export interface MockApiOptions {
   rooms?: readonly Room[]
   /** Generates the initial bookings for a room on a date. Default: deterministic seed data. */
   seed?: (roomId: string, date: string) => Booking[]
+  /** People who can be invited. Default: the seeded directory. */
+  people?: readonly Person[]
+  /** Generates a person's own events outside our rooms on a date. Default: deterministic seed data. */
+  personalSeed?: (email: string, date: string) => Booking[]
 }
 
 export const FAILURE_RATE = 0.1
@@ -22,6 +31,8 @@ export const MAX_LATENCY_MS = 800
 
 const defaultLatency = () => MIN_LATENCY_MS + Math.random() * (MAX_LATENCY_MS - MIN_LATENCY_MS)
 const defaultShouldFail = () => Math.random() < FAILURE_RATE
+
+const normalize = (email: string) => email.trim().toLowerCase()
 
 const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms))
 
@@ -34,6 +45,8 @@ export function createMockApi(options: MockApiOptions = {}): BookingApi {
   const shouldFail = options.shouldFail ?? defaultShouldFail
   const rooms = options.rooms ?? ROOMS
   const seed = options.seed ?? seedBookings
+  const people = options.people ?? PEOPLE
+  const personalSeed = options.personalSeed ?? seedPersonalBookings
 
   const bookingsByDate = new Map<string, Booking[]>()
   let nextId = 1
@@ -41,7 +54,10 @@ export function createMockApi(options: MockApiOptions = {}): BookingApi {
   function bookingsOn(date: string): Booking[] {
     let bookings = bookingsByDate.get(date)
     if (!bookings) {
-      bookings = rooms.flatMap((room) => seed(room.id, date))
+      bookings = [
+        ...rooms.flatMap((room) => seed(room.id, date)),
+        ...people.flatMap((person) => personalSeed(person.email, date)),
+      ]
       bookingsByDate.set(date, bookings)
     }
     return bookings
@@ -74,6 +90,15 @@ export function createMockApi(options: MockApiOptions = {}): BookingApi {
         throw new ApiError('SERVER_ERROR', 'The booking service is temporarily unavailable. Please try again.')
       }
       const bookings = bookingsOn(input.date)
+      if (shouldFail('concurrentBooking')) {
+        // Simulate a colleague grabbing the same room and time a moment before us.
+        bookings.push({
+          ...clone(input),
+          id: `bk-${nextId++}`,
+          title: 'Booked by someone else',
+          attendees: input.attendees.slice(0, 1),
+        })
+      }
       const clash = bookings.find(
         (b) => b.roomId === input.roomId && rangesOverlap(start, end, toMinutes(b.start), toMinutes(b.end)),
       )
@@ -86,6 +111,36 @@ export function createMockApi(options: MockApiOptions = {}): BookingApi {
       const booking: Booking = { ...clone(input), id: `bk-${nextId++}` }
       bookings.push(booking)
       return clone(booking)
+    },
+
+    async listPeople() {
+      await sleep(latency())
+      return clone([...people])
+    },
+
+    async listBookingsForPeople(emails, date) {
+      await sleep(latency())
+      const wanted = new Set(emails.map(normalize))
+      if (wanted.size === 0) return []
+      return clone(bookingsOn(date).filter((b) => b.attendees.some((a) => wanted.has(normalize(a)))))
+    },
+
+    async findFreeRooms(date, start, end, minCapacity) {
+      await sleep(latency())
+      const from = toMinutes(start)
+      const to = toMinutes(end)
+      const bookings = bookingsOn(date)
+      return clone(
+        rooms
+          .filter((room) => room.id !== EXTERNAL_ROOM_ID && room.capacity >= minCapacity)
+          .filter(
+            (room) =>
+              !bookings.some(
+                (b) => b.roomId === room.id && rangesOverlap(from, to, toMinutes(b.start), toMinutes(b.end)),
+              ),
+          )
+          .sort((a, b) => a.capacity - b.capacity),
+      )
     },
 
     async cancelBooking(id) {
