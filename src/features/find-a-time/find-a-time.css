@@ -1,0 +1,284 @@
+.planner {
+  display: grid;
+  grid-template-columns: 300px minmax(0, 1fr);
+  gap: var(--space-5);
+  align-items: start;
+}
+
+@media (max-width: 960px) {
+  .planner {
+    grid-template-columns: 1fr;
+  }
+}
+
+.planner__side {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.toolbar.toolbar--stacked {
+  flex-direction: column;
+  align-items: stretch;
+}
+
+.toolbar.toolbar--stacked .field {
+  min-width: 0;
+}
+
+.planner__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+}
+
+.planner__status {
+  font-size: 0.8rem;
+  color: var(--color-text-muted);
+}
+
+/* ---------- Attendee picker ---------- */
+.picker {
+  margin: 0;
+  min-width: 0;
+}
+
+.picker__legend {
+  float: left;
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  font-size: 1.1rem;
+  font-weight: 600;
+  padding: 0;
+}
+
+.picker__count {
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: var(--color-text-muted);
+}
+
+.picker__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.picker__list {
+  max-height: 360px;
+  overflow-y: auto;
+  margin: 0 calc(var(--space-2) * -1);
+  padding: 0 var(--space-2);
+}
+
+.picker__item {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  column-gap: var(--space-3);
+  align-items: center;
+  padding: var(--space-2);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+
+.picker__item:hover {
+  background: var(--color-surface-muted);
+}
+
+.picker__item input {
+  grid-row: span 2;
+  width: 16px;
+  height: 16px;
+  accent-color: var(--color-primary);
+}
+
+.picker__name {
+  font-weight: 500;
+}
+
+.picker__email {
+  font-size: 0.8rem;
+  color: var(--color-text-muted);
+}
+
+.picker__empty {
+  padding: var(--space-3);
+  color: var(--color-text-muted);
+}
+
+/* ---------- Timeline ---------- */
+.timeline {
+  --label-width: 170px;
+  --row-height: 34px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.tl-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.tl-row {
+  display: grid;
+  grid-template-columns: var(--label-width) 1fr;
+  align-items: center;
+  min-height: var(--row-height);
+}
+
+.tl-row__label {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding-right: var(--space-3);
+  line-height: 1.2;
+}
+
+.tl-row__name {
+  overflow: hidden;
+  font-size: 0.875rem;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tl-row__meta {
+  font-size: 0.72rem;
+  color: var(--color-text-muted);
+}
+
+.tl-row__track {
+  position: relative;
+  height: var(--row-height);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  background-color: var(--color-surface-muted);
+  background-image: repeating-linear-gradient(
+    to right,
+    var(--color-border) 0,
+    var(--color-border) 1px,
+    transparent 1px,
+    transparent calc(100% / 9)
+  );
+  border-radius: var(--radius-sm);
+}
+
+.tl-busy {
+  position: absolute;
+  top: 5px;
+  bottom: 5px;
+  background: rgb(91 100 120 / 35%);
+  border: 1px solid rgb(91 100 120 / 50%);
+  border-radius: 4px;
+}
+
+.tl-row--axis {
+  min-height: 22px;
+}
+
+.tl-axis {
+  height: 22px;
+  background: none;
+}
+
+.tl-axis__tick {
+  position: absolute;
+  bottom: 0;
+  transform: translateX(-50%);
+  font-size: 0.72rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text-muted);
+}
+
+.tl-axis__tick:first-child {
+  transform: none;
+}
+
+.tl-axis__tick:last-child {
+  transform: translateX(-100%);
+}
+
+.tl-row--free {
+  --row-height: 44px;
+  margin-bottom: var(--space-2);
+  padding: var(--space-1) 0;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.tl-row--free .tl-row__name {
+  color: var(--color-success);
+  font-weight: 700;
+}
+
+.tl-free {
+  background-color: var(--color-success-soft);
+}
+
+.tl-free__none {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: 0.85rem;
+  color: var(--color-text-muted);
+}
+
+.tl-slot {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  min-width: 6px;
+  padding: 0 var(--space-1);
+  overflow: hidden;
+  font: inherit;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #fff;
+  white-space: nowrap;
+  background: var(--color-success);
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  transition:
+    background 0.15s,
+    box-shadow 0.15s;
+}
+
+.tl-slot:hover {
+  background: #166141;
+}
+
+.tl-slot:focus-visible {
+  outline: none;
+  box-shadow:
+    0 0 0 2px #fff,
+    0 0 0 5px var(--color-focus);
+}
+
+.tl-slot__text {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Booking dialog ---------- */
+.dialog--wide {
+  max-width: 520px;
+}
+
+.dialog__fields {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  margin-top: var(--space-4);
+}
+
+.dialog__row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-3);
+}

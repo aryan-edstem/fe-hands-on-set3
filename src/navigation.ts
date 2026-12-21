@@ -11,4 +11,9 @@ export const NAV_ITEMS: readonly NavItem[] = [
     label: 'Room booking',
     description: "Pick a room and a day, see its schedule, and book or cancel meetings.",
   },
+  {
+    to: '/find-a-time',
+    label: 'Find a time',
+    description: 'See when a group of people are all free, then book a room for that slot.',
+  },
 ]
