@@ -507,6 +507,11 @@ fieldset.toolbar,
 }
 
 /* ---------- Modal backdrop ---------- */
+.modal-backdrop > dialog {
+  position: static;
+  margin: 0;
+}
+
 .modal-backdrop {
   position: fixed;
   inset: 0;
