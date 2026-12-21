@@ -60,15 +60,40 @@ See a room's schedule for a day, then book or cancel meetings.
 To try it, open the Boardroom and try booking over an existing meeting to see the overlap message, then book a
 free slot. Submit a few times to hit the simulated 10% failure.
 
+### Q2 — Find a Time (`/find-a-time`)
+
+Find when a group of people can all meet, then book one of those times.
+
+- **Inputs:** a date, a meeting length D in minutes, and attendees (searchable list, or the *Load test: 30 people*
+  preset).
+- **Timeline:** 09:00–18:00 with one row of busy blocks per attendee (a person's bookings can overlap) and a
+  highlighted **Everyone free** row with every slot of at least D minutes.
+- **Free-slot maths** is a pure, typed function, `findFreeSlots` in `src/lib/freeSlots.ts`. It clamps, sorts and
+  merges busy intervals, then keeps the gaps ≥ D. When D changes, only the cheap O(n) gap scan reruns.
+- **Booking:** click a free slot (or focus it and press Enter) to book it in the smallest free room that fits the
+  group. If someone else took it meanwhile (the mock API simulates this 10% of the time), the conflict is shown and
+  the free slots are recalculated.
+- **Live updates:** availability refreshes every 10 seconds while the tab is visible and pauses while it's hidden.
+  When attendees or the date change quickly, a slow, older response never replaces a newer one.
+- **Keyboard and screen readers:** Tab into the free row, use ←/→ (or ↑/↓, Home, End) to move between slots, and
+  press Enter to book. Each slot is announced, e.g. "Free 11:00 to 13:00".
+
+To try it, select Alice, Bob and Carol, change the meeting length, then click a green slot and book it. Use the load
+test preset to see 30 people × 20 bookings.
+
 ## Project structure
 
 ```
 src/
-├── api/                 mock API, types, errors, API context
+├── api/                 mock API, seed data, types, errors, API context
 ├── components/          shared UI (layout, alert, confirm dialog)
 ├── features/
-│   └── room-booking/    Q1 page, hooks, form, schedule, validation + tests
-├── lib/time.ts          time helpers (HH:MM ↔ minutes, overlap, dates)
+│   ├── room-booking/    Q1 page, hooks, form, schedule, validation + tests
+│   └── find-a-time/     Q2 page, availability hook, timeline, booking dialog + tests
+├── lib/
+│   ├── freeSlots.ts     pure free-slot calculation (+ tests)
+│   ├── time.ts          time helpers (HH:MM ↔ minutes, overlap, dates)
+│   └── usePageVisibility.ts
 ├── pages/               home and not-found pages
 ├── styles/index.css     design tokens and shared styles
 └── test/                test setup and helpers
