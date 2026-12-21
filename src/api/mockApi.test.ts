@@ -101,10 +101,9 @@ describe('createMockApi', () => {
       const random = vi.spyOn(Math, 'random')
       const client = createMockApi({ seed: () => [] })
       random.mockReturnValue(0.05) // below 10% → fail
-      const failed = client.createBooking({ ...existing, start: '12:00', end: '13:00' })
-      const assertion = expect(failed).rejects.toMatchObject({ code: 'SERVER_ERROR' })
+      const failed = client.createBooking({ ...existing, start: '12:00', end: '13:00' }).catch((e: unknown) => e)
       await vi.runAllTimersAsync()
-      await assertion
+      expect(await failed).toMatchObject({ code: 'SERVER_ERROR' })
 
       random.mockReturnValue(0.5) // above 10% → succeed
       const ok = client.createBooking({ ...existing, start: '12:00', end: '13:00' })

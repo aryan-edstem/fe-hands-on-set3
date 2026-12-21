@@ -18,10 +18,10 @@ describe('time helpers', () => {
   })
 
   it('rejects malformed values', () => {
-    expect(() => toMinutes('9:00')).toThrow()
-    expect(() => toMinutes('24:00')).toThrow()
-    expect(() => toTimeString(-1)).toThrow()
-    expect(() => toTimeString(1.5)).toThrow()
+    expect(() => toMinutes('9:00')).toThrow(/Invalid time/)
+    expect(() => toMinutes('24:00')).toThrow(/Invalid time/)
+    expect(() => toTimeString(-1)).toThrow(/Invalid minutes/)
+    expect(() => toTimeString(1.5)).toThrow(/Invalid minutes/)
   })
 
   it('builds 15-minute options from 09:00 to 18:00 inclusive', () => {
